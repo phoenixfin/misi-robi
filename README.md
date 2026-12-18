@@ -1,14 +1,22 @@
 # Misi Robi
 
-Permainan otak berbahasa Indonesia untuk anak usia sekitar 7 tahun, bertema robot dan makhluk legendaris. Dibuat sebagai tantangan liburan 14 hari.
+Permainan otak berbahasa Indonesia untuk anak usia sekitar 7 tahun, bertema robot dan makhluk legendaris. Dibuat sebagai tantangan liburan, jumlah harinya menyesuaikan.
 
-## Isi
+## Aturan
 
-- 9 game: Kode Robi, Apa yang Berubah?, Mesin Ajaib, Timbangan Makhluk, Urutan Terbalik, Pola Kristal, Sirkuit Makhluk, Sambung Energi, Hitung Kilat, plus Misi Campuran
-- 3 tingkat (Mudah, Sedang, Sukar) dengan pengali bintang 1x, 2x, 3x
-- Target total 720 bintang dan 30 lencana
-- Laporan untuk orang tua (di balik pertanyaan perkalian) dan pengaturan makhluk kustom
+- 9 game ditambah Misi Campuran, masing-masing punya 5 level (Level 5 lebih sulit dari Sukar sebelumnya)
+- Maksimal 5 misi game per hari
+- Level yang sudah lolos tidak bisa diulang, level berikutnya terbuka bertahap
+- Misi Campuran di satu level terbuka setelah semua game tunggal di level itu selesai
+- Ceklis tugas harian (bisa diatur orang tua) adalah misi wajib
+- Hari lengkap = 5 misi game dan ceklis selesai semua
+- Total 1800 bintang dan 25 lencana bergambar
+- Laporan untuk orang tua ada di balik pertanyaan perkalian
 
 ## Cara pakai
 
-Buka `index.html` di browser, atau pakai versi GitHub Pages. Satu file, tanpa instalasi. Progres tersimpan di browser perangkat yang sama.
+Buka `index.html` di browser atau lewat GitHub Pages. Satu file, tanpa instalasi. Progres tersimpan di browser perangkat yang sama.
+
+## Kredit
+
+Gambar lencana: [Twemoji](https://github.com/jdecked/twemoji) oleh Twitter dan kontributor, lisensi CC-BY 4.0.
