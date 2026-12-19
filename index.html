@@ -462,7 +462,8 @@ const store={
 };
 const GAME_KEYS=['kode','berubah','mesin','timbang','balik','pola','latin','sepuluh','kilat','kuat','cerita','beda','rumus','jam','cermin','urut','luas','sandi','barisan','kalender'];
 const DEF_CREATURES='🐉🦄🐙🦅🐺🦖🦇🐲🦂🐝';
-const DEF_ITEMS=['Mengaji','Cuci piring','Beresin kamar','Sikat gigi'];
+const DUO='Main Duolingo 2 level';
+const DEF_ITEMS=['Mengaji','Cuci piring','Beresin kamar','Sikat gigi',DUO];
 function loadState(){
   const o=store.get();
   const s={name:'Jagoan',sound:true,creatures:DEF_CREATURES,start:'',q:{},log:[],items:DEF_ITEMS.slice(),chk:{},badges:{}};
@@ -473,6 +474,12 @@ function loadState(){
   if(!s.chk||typeof s.chk!=='object'||Array.isArray(s.chk))s.chk={};
   if(!s.badges||typeof s.badges!=='object'||Array.isArray(s.badges))s.badges={};
   if(typeof s.start!=='string')s.start='';
+  if(!s.duo){
+    s.duo=1;
+    if(!s.items.includes(DUO))s.items.push(DUO);
+    const n0=new Date(),t0=n0.getFullYear()+'-'+String(n0.getMonth()+1).padStart(2,'0')+'-'+String(n0.getDate()).padStart(2,'0');
+    if(s.chk[t0]&&s.chk[t0].total>0)s.chk[t0].total=s.items.length;
+  }
   if(typeof s.lim10!=='string'){const n=new Date();s.lim10=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0')}
   return s;
 }
@@ -512,7 +519,11 @@ const todayN=()=>S.log.filter(x=>x.d===today()).length;
 const limitFor=d=>(S.lim10&&d<S.lim10)?OLD_LIMIT:DAILY_LIMIT;
 const quota=()=>Math.max(0,DAILY_LIMIT-todayN());
 function status(g,lv){
-  if(passed(g,lv))return {s:'done'};
+  if(passed(g,lv)){
+    const pd=S.log.find(x=>x.g===g&&x.lv===lv&&x.s>=x.m/2);
+    const again=!S.log.some(x=>x.d===today()&&x.g===g&&x.lv===lv)&&(!pd||pd.d<today());
+    return {s:'done',again};
+  }
   if(g==='mix'){
     const miss=GAME_KEYS.filter(k=>!passed(k,lv)).length;
     return miss?{s:'locked',why:`Selesaikan dulu ${miss} game tunggal di Level ${lv}`}:{s:'open'};
@@ -694,13 +705,14 @@ function renderHome(){
 function openDiff(k){
   const t=tileOf(k),q=quota();
   $('#diff-title').textContent=t.icon+' '+t.name;
-  $('#diff-note').textContent=q?`Sisa jatah hari ini: ${q} misi. Level yang sudah selesai tidak bisa diulang.`:`Jatah ${DAILY_LIMIT} misi hari ini sudah habis. Lanjut besok!`;
+  $('#diff-note').textContent=q?`Sisa jatah hari ini: ${q} misi. Level yang sudah selesai boleh diulang mulai besok.`:`Jatah ${DAILY_LIMIT} misi hari ini sudah habis. Lanjut besok!`;
   const box=$('#diff-opts');box.innerHTML='';
   LEVELS.forEach(d=>{
     const st=status(k,d.k),mx=maxOf(d.k),b=best(k,d.k);
     const o=el('button','dopt d'+d.k+' '+st.s);o.type='button';
-    o.disabled=st.s!=='open'||q<=0;
-    o.innerHTML=`<b>Level ${d.k} <small>${d.sub}</small></b><em>${st.s==='done'?'Selesai ✓':'Maks '+mx+' ⭐'}</em><span>${st.s==='locked'?'🔒 '+st.why:`Benar langsung ${2*d.k} ⭐, kedua ${d.k} ⭐`}</span><small>${st.s==='done'?b+'/'+mx+' ⭐':b?`Percobaan terbaik ${b}/${mx}`:''}</small>`;
+    const can=(st.s==='open'||(st.s==='done'&&st.again))&&q>0;
+    o.disabled=!can;
+    o.innerHTML=`<b>Level ${d.k} <small>${d.sub}</small></b><em>${st.s==='done'?'Selesai ✓':'Maks '+mx+' ⭐'}</em><span>${st.s==='locked'?'🔒 '+st.why:st.s==='done'?(st.again?'↻ Boleh diulang. Bintang hanya naik jika skor lebih tinggi.':'Sudah dimainkan hari ini. Bisa diulang besok.'):`Benar langsung ${2*d.k} ⭐, kedua ${d.k} ⭐`}</span><small>${st.s==='done'?b+'/'+mx+' ⭐':b?`Percobaan terbaik ${b}/${mx}`:''}</small>`;
     o.onclick=()=>{$('#diff').hidden=true;startMission(k,d.k)};
     box.append(o);
   });
@@ -711,7 +723,8 @@ $('#diff-cancel').onclick=()=>{$('#diff').hidden=true};
 /* ---------- misi ---------- */
 let M=null,R=null;
 function startMission(kind,lv){
-  if(quota()<=0||status(kind,lv).s!=='open')return;
+  const st0=status(kind,lv);
+  if(quota()<=0||!(st0.s==='open'||(st0.s==='done'&&st0.again)))return;
   const list=kind==='mix'?shuffle(GAME_KEYS.slice()).slice(0,ROUNDS):Array(ROUNDS).fill(kind);
   if(!S.start){S.start=today();save()}
   M={list,i:0,stars:0,res:[],kind,lv};
@@ -758,7 +771,7 @@ $('#quit').onclick=()=>{M=null;R=null;show('home')};
 function endMission(){
   const mx=maxOf(M.lv),key=qk(M.kind,M.lv);
   const prev=S.q[key]||{best:0,plays:0};
-  const ok=M.stars>=mx/2;
+  const ok=M.stars>=mx/2,was=(prev.best||0)>=mx/2;
   S.q[key]={best:Math.max(prev.best||0,M.stars),plays:(prev.plays||0)+1};
   S.log.push({d:today(),t:Date.now(),g:M.kind,lv:M.lv,s:M.stars,m:mx});
   const fresh=checkBadges();
@@ -767,9 +780,9 @@ function endMission(){
   $('#end').innerHTML=`
     <div class="endhead">
       <div class="eyebrow" style="font:500 13px var(--f-display);letter-spacing:.22em;color:var(--glow);text-transform:uppercase">${t.name} · Level ${M.lv}</div>
-      <h2>${ok?'Level selesai!':'Belum lolos'}</h2>
+      <h2>${was?(ok?'Latihan selesai!':'Belum lolos kali ini'):ok?'Level selesai!':'Belum lolos'}</h2>
       <div class="bigstars">${M.stars} ⭐ <small>dari ${mx}</small></div>
-      <p class="tip" style="color:var(--text)">${ok?`Level ${M.lv} ${esc(t.name)} dianggap selesai dan tidak bisa diulang.`:`Butuh ${Math.ceil(mx/2)} ⭐ untuk lolos.${left?' Kamu boleh mencoba lagi.':' Coba lagi besok.'}`}</p>
+      <p class="tip" style="color:var(--text)">${was?`Level ini sudah selesai sebelumnya. Bintang terbaikmu ${S.q[key].best} dari ${mx}. Besok boleh mengulang lagi atau naik ke level berikutnya.`:ok?`Level ${M.lv} ${esc(t.name)} selesai! Besok kamu boleh mengulang level ini atau naik ke level berikutnya.`:`Butuh ${Math.ceil(mx/2)} ⭐ untuk lolos.${left?' Kamu boleh mencoba lagi.':' Coba lagi besok.'}`}</p>
     </div>
     <div class="panel">
       <div class="trow"><span>Misi game hari ini</span><b>${n}/${DAILY_LIMIT}</b></div>
@@ -781,7 +794,7 @@ function endMission(){
     <p class="tip">${n>=DAILY_LIMIT?'Jatah misi hari ini sudah penuh. '+(chkDone()?'Ceklis juga sudah lengkap, hebat!':'Jangan lupa ceklis harian ya.'):pick(TIPS)}</p>
     <div class="rowbtns">
       <button class="btn ghost" id="end-home" type="button">Beranda</button>
-      ${!ok&&left>0?'<button class="btn" id="end-again" type="button">Coba lagi</button>':''}
+      ${!ok&&left>0&&status(M.kind,M.lv).s==='open'?'<button class="btn" id="end-again" type="button">Coba lagi</button>':''}
     </div>`;
   const kind=M.kind,lv=M.lv;
   show('end');
@@ -2178,7 +2191,7 @@ function renderSettings(){
       <div class="rep"><b>${totalPassed()}</b><span>dari ${TOTAL_Q} level selesai</span></div>
       <div class="rep"><b>${Object.keys(S.badges).length}</b><span>dari ${BADGES.length} lencana</span></div>
     </div>
-    <p class="hint">Hari lengkap adalah hari dengan ${DAILY_LIMIT} misi game (hari sebelum pembaruan memakai 5) dan ceklis harian yang semuanya selesai. Bintang dihitung dari hasil terbaik tiap level. Level yang sudah lolos tidak bisa diulang.</p>
+    <p class="hint">Hari lengkap adalah hari dengan ${DAILY_LIMIT} misi game (hari sebelum pembaruan memakai 5) dan ceklis harian yang semuanya selesai. Bintang dihitung dari hasil terbaik tiap level. Level yang sudah lolos boleh diulang mulai hari berikutnya.</p>
     <div class="reptable">
       <div class="rt rt10 head"><span>Game</span>${LV_ALL.map(l=>`<span>${l}</span>`).join('')}</div>
       ${QUEST_KEYS.map(k=>`<div class="rt rt10"><span>${tileOf(k).icon} ${tileOf(k).name}</span>${LV_ALL.map(l=>`<span class="${passed(k,l)?'ok':''}">${best(k,l)||'-'}</span>`).join('')}</div>`).join('')}

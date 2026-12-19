@@ -6,7 +6,7 @@ Permainan otak berbahasa Indonesia untuk anak usia sekitar 7 tahun, bertema robo
 
 - 20 game ditambah Misi Campuran, masing-masing punya 10 level (210 misi, cukup untuk 21 hari)
 - Maksimal 10 misi game per hari
-- Level yang sudah lolos tidak bisa diulang, level berikutnya terbuka bertahap
+- Level yang sudah lolos boleh diulang mulai hari berikutnya (sekali sehari per level, bintang hanya naik jika skor lebih tinggi) atau lanjut ke level berikutnya, yang terbuka bertahap
 - Misi Campuran di satu level terbuka setelah semua game tunggal di level itu selesai
 - Ceklis tugas harian (bisa diatur orang tua) adalah misi wajib
 - Hari lengkap = 10 misi game dan ceklis selesai semua
