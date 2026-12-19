@@ -10,7 +10,7 @@ Permainan otak berbahasa Indonesia untuk anak usia sekitar 7 tahun, bertema robo
 - Misi Campuran di satu level terbuka setelah semua game tunggal di level itu selesai
 - Ceklis tugas harian (bisa diatur orang tua) adalah misi wajib
 - Hari lengkap = 10 misi game dan ceklis selesai semua
-- Total 13860 bintang dan 41 lencana bergambar
+- Total 13860 bintang dan 44 lencana bergambar
 - Laporan untuk orang tua ada di balik pertanyaan perkalian
 
 ## Cara pakai

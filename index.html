@@ -644,7 +644,7 @@ QUEST_KEYS.forEach(g=>BADGES.push({id:'m-'+g,tier:5,emb:EMB_G[g],name:'Ahli '+ti
 [[1,1,'2b50','Hari Pertama Lengkap'],[3,2,'1f525','Tiga Hari Lengkap'],[7,3,'1f3c6','Seminggu Lengkap'],[14,4,'1f3c5','Dua Minggu Lengkap'],[21,5,'1f30c','Tiga Minggu Lengkap']]
   .forEach(([n,t,e,nm])=>BADGES.push({id:'d'+n,tier:t,emb:e,name:nm,desc:`${n} hari lengkap: ${DAILY_LIMIT} misi game dan ceklis`,test:()=>fullDays()>=n}));
 BADGES.push({id:'rajin',tier:2,emb:'1f9f9',name:'Anak Rajin',desc:'Ceklis harian lengkap 5 kali',test:()=>Object.values(S.chk).filter(c=>c&&c.total>0&&c.done.length>=c.total).length>=5});
-[[200,2,'1f31f','Kolektor Bintang'],[1000,3,'1f4ab','Penjaga Galaksi'],[3000,4,'1f680','Komandan Roket'],[6000,5,'1f320','Raja Bintang'],[10000,5,'1f4a0','Penguasa Semesta']]
+[[100,2,'1f31f','Kolektor Bintang'],[500,3,'1f4ab','Penjaga Galaksi'],[1000,4,'1f680','Komandan Roket'],[1500,5,'1f320','Raja Bintang'],[3000,5,'1f4a0','Penguasa Semesta'],[6000,5,'1f31e','Kaisar Galaksi'],[10000,5,'1f451','Legenda Bintang']]
   .forEach(([n,t,e,nm])=>BADGES.push({id:'s'+n,tier:t,emb:e,name:nm,desc:`Kumpulkan ${n} bintang`,test:()=>totalStars()>=n}));
 function medal(b,locked){
   const t=TIER[b.tier];
@@ -2136,7 +2136,8 @@ function startKalender(stage,l){
 /* ---------- lencana ---------- */
 function renderBadges(){
   const got=Object.keys(S.badges).length;
-  $('#badges-title').textContent=`Lencana ${got}/${BADGES.length}`;
+  const gotN=BADGES.filter(b=>S.badges[b.id]).length;
+  $('#badges-title').textContent=`Lencana ${gotN}/${BADGES.length}`;
   $('#bgrid').innerHTML=BADGES.map(b=>{
     const on=!!S.badges[b.id];
     return `<div class="bcard${on?'':' lock'}">${medal(b,!on)}<b>${b.name}</b><span>${b.desc}</span></div>`;
@@ -2189,7 +2190,7 @@ function renderSettings(){
       <div class="rep"><b>${fullDays()}</b><span>hari lengkap dari ${Math.max(dn,1)} hari berjalan</span></div>
       <div class="rep"><b>${totalStars()}</b><span>dari ${TOTAL_MAX} bintang</span></div>
       <div class="rep"><b>${totalPassed()}</b><span>dari ${TOTAL_Q} level selesai</span></div>
-      <div class="rep"><b>${Object.keys(S.badges).length}</b><span>dari ${BADGES.length} lencana</span></div>
+      <div class="rep"><b>${BADGES.filter(b=>S.badges[b.id]).length}</b><span>dari ${BADGES.length} lencana</span></div>
     </div>
     <p class="hint">Hari lengkap adalah hari dengan ${DAILY_LIMIT} misi game (hari sebelum pembaruan memakai 5) dan ceklis harian yang semuanya selesai. Bintang dihitung dari hasil terbaik tiap level. Level yang sudah lolos boleh diulang mulai hari berikutnya.</p>
     <div class="reptable">
