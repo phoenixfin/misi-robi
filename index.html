@@ -490,15 +490,15 @@ const save=()=>store.set(S);
 const ROUNDS=5,DAILY_LIMIT=10,OLD_LIMIT=5,NLV=10;
 const LEVELS=[
   {k:1,sub:'Pemula',lo:1,hi:2},
-  {k:2,sub:'Mudah',lo:3,hi:4},
-  {k:3,sub:'Sedang',lo:5,hi:6},
-  {k:4,sub:'Menantang',lo:7,hi:8},
-  {k:5,sub:'Sukar',lo:9,hi:10},
-  {k:6,sub:'Ahli',lo:11,hi:12},
-  {k:7,sub:'Pakar',lo:13,hi:14},
-  {k:8,sub:'Master',lo:15,hi:16},
-  {k:9,sub:'Grandmaster',lo:17,hi:18},
-  {k:10,sub:'Legenda',lo:19,hi:20}
+  {k:2,sub:'Mudah',lo:2,hi:3},
+  {k:3,sub:'Sedang',lo:3,hi:4},
+  {k:4,sub:'Menantang',lo:4,hi:5},
+  {k:5,sub:'Sukar',lo:5,hi:6},
+  {k:6,sub:'Ahli',lo:6,hi:8},
+  {k:7,sub:'Pakar',lo:8,hi:9},
+  {k:8,sub:'Master',lo:9,hi:10},
+  {k:9,sub:'Grandmaster',lo:10,hi:12},
+  {k:10,sub:'Legenda',lo:11,hi:13}
 ];
 const LV_ALL=LEVELS.map(d=>d.k);
 /* 4 soal biasa x 2 bintang + soal terakhir (bos) 2 x 2 = 12 bintang, dikali nomor level */
