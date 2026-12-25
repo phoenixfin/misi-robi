@@ -462,8 +462,7 @@ const store={
 };
 const GAME_KEYS=['kode','berubah','mesin','timbang','balik','pola','latin','sepuluh','kilat','kuat','cerita','beda','rumus','jam','cermin','urut','luas','sandi','barisan','kalender'];
 const DEF_CREATURES='🐉🦄🐙🦅🐺🦖🦇🐲🦂🐝';
-const DUO='Main Duolingo 2 level';
-const DEF_ITEMS=['Mengaji','Cuci piring','Beresin kamar','Sikat gigi',DUO];
+const DEF_ITEMS=['Mengaji','Cuci piring','Beresin kamar (dan kasur)','Main Duolingo bahasa 2 game','Sapu kamar'];
 function loadState(){
   const o=store.get();
   const s={name:'Jagoan',sound:true,creatures:DEF_CREATURES,start:'',q:{},log:[],items:DEF_ITEMS.slice(),chk:{},badges:{}};
@@ -474,9 +473,9 @@ function loadState(){
   if(!s.chk||typeof s.chk!=='object'||Array.isArray(s.chk))s.chk={};
   if(!s.badges||typeof s.badges!=='object'||Array.isArray(s.badges))s.badges={};
   if(typeof s.start!=='string')s.start='';
-  if(!s.duo){
-    s.duo=1;
-    if(!s.items.includes(DUO))s.items.push(DUO);
+  if(s.cl!==2){
+    s.cl=2;s.duo=1;
+    s.items=DEF_ITEMS.slice();
     const n0=new Date(),t0=n0.getFullYear()+'-'+String(n0.getMonth()+1).padStart(2,'0')+'-'+String(n0.getDate()).padStart(2,'0');
     if(s.chk[t0]&&s.chk[t0].total>0)s.chk[t0].total=s.items.length;
   }
